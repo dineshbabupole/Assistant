@@ -1,4 +1,6 @@
+
 from openai import OpenAI
+
 from config import (
     OPENROUTER_API_KEY,
     OPENROUTER_BASE_URL,
@@ -13,8 +15,7 @@ class JarvisAI:
 
         if not OPENROUTER_API_KEY:
             raise ValueError(
-                "OPENROUTER_API_KEY is missing. "
-                "Add it to your .env file."
+                "OPENROUTER_API_KEY is missing from .env"
             )
 
         self.client = OpenAI(
@@ -29,6 +30,8 @@ class JarvisAI:
                 "content": SYSTEM_PROMPT
             }
         ]
+
+        self.last_answer = None
 
     def ask(self, question):
 
@@ -47,29 +50,43 @@ class JarvisAI:
             answer = response.choices[0].message.content
 
             if not answer:
-                answer = "I couldn't generate a response."
+                answer = "I could not generate a response."
 
             self.messages.append({
                 "role": "assistant",
                 "content": answer
             })
 
-            # Keep the system prompt and the latest conversation turns.
+            self.last_answer = answer
+
+            # Keep the system message and the latest 10 messages.
             self.messages = [
                 self.messages[0]
-            ] + self.messages[-12:]
+            ] + self.messages[-10:]
 
             return answer
 
         except Exception as error:
 
-            # Remove the unanswered user message from conversation history.
-            if self.messages and self.messages[-1]["role"] == "user":
+            print(f"\nOpenRouter error: {error}")
+
+            # Remove the failed user message.
+            if self.messages[-1]["role"] == "user":
                 self.messages.pop()
 
-            print(f"\nAI error: {error}")
-
             return (
-                "I am having trouble connecting to my AI service. "
-                "Please check your internet connection and API key."
+                "I am unable to connect to my AI service "
+                "right now. Please try again."
             )
+
+    def clear_memory(self):
+
+        self.messages = [self.messages[0]]
+        self.last_answer = None
+
+    def repeat_answer(self):
+
+        if self.last_answer:
+            return self.last_answer
+
+        return "I don't have a previous answer to repeat."
