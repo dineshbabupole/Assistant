@@ -3,7 +3,10 @@ import os
 import shutil
 import ctypes
 import webbrowser
-
+import ctypes
+from pathlib import Path
+from datetime import datetime
+from PIL import ImageGrab
 from pathlib import Path
 from urllib.parse import quote_plus
 from ctypes import wintypes
@@ -526,3 +529,93 @@ class ComputerControl:
         self.press_windows_key(VK_MEDIA_PREV_TRACK)
 
         return "Moving to the previous track."
+    
+    # ======================================
+    # WINDOW MANAGEMENT
+    # ======================================
+
+    def minimize_window(self):
+
+        user32 = ctypes.windll.user32
+
+        hwnd = user32.GetForegroundWindow()
+
+        if not hwnd:
+            return "No active window found."
+
+        user32.ShowWindow(hwnd, 6)  # SW_MINIMIZE
+
+        return "Current window minimized."
+
+    def maximize_window(self):
+
+        user32 = ctypes.windll.user32
+
+        hwnd = user32.GetForegroundWindow()
+
+        if not hwnd:
+            return "No active window found."
+
+        user32.ShowWindow(hwnd, 3)  # SW_MAXIMIZE
+
+        return "Current window maximized."
+
+    def switch_window(self):
+
+        user32 = ctypes.windll.user32
+
+        VK_MENU = 0x12
+        VK_TAB = 0x09
+        KEYEVENTF_KEYUP = 0x0002
+
+        # Hold ALT
+        user32.keybd_event(VK_MENU, 0, 0, 0)
+
+        # Press TAB
+        user32.keybd_event(VK_TAB, 0, 0, 0)
+
+        # Release TAB
+        user32.keybd_event(
+            VK_TAB, 0, KEYEVENTF_KEYUP, 0
+        )
+
+        # Release ALT
+        user32.keybd_event(
+            VK_MENU, 0, KEYEVENTF_KEYUP, 0
+        )
+
+        return "Switched to another window."
+
+    # ======================================
+    # SCREENSHOT
+    # ======================================
+
+    def take_screenshot(self):
+
+        try:
+
+            screenshot_dir = (
+                Path(__file__).resolve().parent / "screenshots"
+            )
+
+            screenshot_dir.mkdir(
+                parents=True,
+                exist_ok=True
+            )
+
+            filename = (
+                "screenshot_"
+                + datetime.now().strftime("%Y%m%d_%H%M%S")
+                + ".png"
+            )
+
+            file_path = screenshot_dir / filename
+
+            screenshot = ImageGrab.grab()
+            screenshot.save(file_path)
+
+            return f"Screenshot saved: {file_path}"
+
+        except Exception as error:
+
+            return f"Screenshot failed: {error}"

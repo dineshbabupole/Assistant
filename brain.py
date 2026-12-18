@@ -290,5 +290,53 @@ class JarvisBrain:
             print(result)
             self.voice.speak(result)
             return True
+        
+        # ==================================
+        # MINIMIZE WINDOW
+        # ==================================
+
+        elif intent == "minimize_window":
+
+            result = self.computer.minimize_window()
+            print(result)
+            self.voice.speak(result)
+            return True
+
+        # ==================================
+        # MAXIMIZE WINDOW
+        # ==================================
+
+        elif intent == "maximize_window":
+
+            result = self.computer.maximize_window()
+            print(result)
+            self.voice.speak(result)
+            return True
+
+        # ==================================
+        # SWITCH WINDOW
+        # ==================================
+
+        elif intent == "switch_window":
+
+            result = self.computer.switch_window()
+            print(result)
+            self.voice.speak(result)
+            return True
+
+        # ==================================
+        # SCREENSHOT
+        # ==================================
+
+        elif intent == "screenshot":
+
+            result = self.computer.take_screenshot()
+            print(result)
+            self.voice.speak(
+                "Screenshot captured and saved."
+                if result.startswith("Screenshot saved:")
+                else result
+            )
+            return True
 
         return True

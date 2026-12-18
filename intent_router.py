@@ -107,6 +107,7 @@ class IntentRouter:
             "pause video",
             "pause music",
             "pause playback"
+            "stop"
         ]
 
         if text in pause_phrases:
@@ -154,6 +155,46 @@ class IntentRouter:
 
         if text in previous_phrases:
             return "media_previous"
+        
+        # MINIMIZE WINDOW
+        minimize_phrases = [
+            "minimize window",
+            "minimize this",
+            "hide this",
+            "hide window",
+            "put this down"
+        ]
+
+        if text in minimize_phrases:
+            return "minimize_window"
+
+        # MAXIMIZE WINDOW
+        maximize_phrases = [
+            "maximize window",
+            "maximize this",
+            "make it full screen",
+            "make this full screen",
+            "expand window",
+            "full screen"
+        ]
+
+        if text in maximize_phrases:
+            return "maximize_window"
+
+        # SWITCH WINDOW
+        switch_phrases = [
+            "switch window",
+            "change window",
+            "switch app",
+            "change application",
+            "go to next window",
+            "show other window"
+        ]
+
+        if text in switch_phrases:
+            return "switch_window"
+
+        
 
         # YOUTUBE PLAYBACK
         youtube_phrases = [
@@ -194,5 +235,16 @@ class IntentRouter:
 
         if any(text.startswith(p) for p in open_phrases):
             return "open_app"
+        # SCREENSHOT
+        screenshot_phrases = [
+            "take screenshot",
+            "take a screenshot",
+            "capture screen",
+            "capture my screen",
+            "take a picture of my screen",
+            "screenshot"
+        ]
 
+        if text in screenshot_phrases:
+            return "screenshot"
         return "chat"
