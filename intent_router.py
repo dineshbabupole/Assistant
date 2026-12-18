@@ -195,6 +195,54 @@ class IntentRouter:
             return "switch_window"
 
         
+        # ======================================
+        # SMART SCREEN UNDERSTANDING
+        # ======================================
+
+        screen_phrases = [
+            "analyze my screen",
+            "analyse my screen",
+            "analyze screen",
+            "check my screen",
+            "look at my screen",
+            "what is on my screen",
+            "what is on the screen",
+            "read my screen",
+            "describe my screen",
+            "explain my screen",
+            "understand my screen",
+            "explain this error",
+            "what is this error",
+            "help me with this error",
+            "check this error",
+            "read this error",
+            "what am i seeing"
+        ]
+
+        if text in screen_phrases:
+            return "screen_analyze"
+        
+        # ======================================
+        # AI CODE FIX SUGGESTION
+        # ======================================
+
+        fix_phrases = [
+            "fix this error",
+            "fix the error",
+            "debug this code",
+            "debug this error",
+            "find the bug",
+            "find the error",
+            "suggest a fix",
+            "help me fix this",
+            "solve this error",
+            "why is my code failing",
+            "what is wrong with my code"
+        ]
+
+        if text in fix_phrases:
+            return "screen_fix"
+
 
         # YOUTUBE PLAYBACK
         youtube_phrases = [

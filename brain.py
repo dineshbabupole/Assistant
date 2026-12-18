@@ -1,7 +1,7 @@
 
 from intent_router import IntentRouter
 from computer_control import ComputerControl
-
+from screen_vision import JarvisVision
 
 class JarvisBrain:
 
@@ -12,7 +12,7 @@ class JarvisBrain:
 
         self.router = IntentRouter()
         self.computer = ComputerControl()
-
+        self.jarvis_vision = JarvisVision()
     def handle(self, question):
 
         intent = self.router.detect(question)
@@ -337,6 +337,43 @@ class JarvisBrain:
                 if result.startswith("Screenshot saved:")
                 else result
             )
+            return True
+        
+        elif intent == "screen_analyze":
+
+            self.voice.speak(
+                "Let me look at your screen."
+            )
+
+            answer = self.jarvis_vision.analyze_screen(
+                "Describe what is visible on my screen. "
+                "If there is an error, explain it and suggest a solution."
+            )
+
+            print("\nJARVIS SCREEN ANALYSIS:")
+            print(answer)
+
+            self.voice.speak(answer)
+
+            return True
+        
+        # ======================================
+        # AI CODE FIX SUGGESTION
+        # ======================================
+
+        elif intent == "screen_fix":
+
+            self.voice.speak(
+                "I will inspect the error and suggest a solution."
+            )
+
+            answer = self.jarvis_vision.suggest_code_fix()
+
+            print("\nJARVIS DEBUG ANALYSIS:")
+            print(answer)
+
+            self.voice.speak(answer)
+
             return True
 
         return True
