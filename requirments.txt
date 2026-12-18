@@ -1,0 +1,6 @@
+vosk
+sounddevice
+openai
+python-dotenv
+edge-tts
+pygame
