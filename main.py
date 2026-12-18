@@ -3,7 +3,6 @@ import json
 import queue
 import re
 import sys
-import time
 
 import sounddevice as sd
 from vosk import Model, KaldiRecognizer
@@ -85,54 +84,47 @@ def main():
     print("          JARVIS AI ASSISTANT")
     print("=" * 50)
 
-    # Check model directory
     if not MODEL_DIR.exists():
 
         print("\nERROR: Vosk model folder not found.")
-        print("Check your model directory.")
         return
 
-    # Load speech recognition model
     print("\nLoading speech recognition model...")
 
     model = Model(str(MODEL_DIR))
 
-    # Initialize AI
     print("Initializing AI...")
-
     jarvis_ai = JarvisAI()
 
-    # Initialize voice
     print("Initializing voice...")
-
     jarvis_voice = JarvisVoice()
 
-    # Initialize brain
-    print("Initializing Jarvis brain...")
-
+    print("Initializing brain...")
     brain = JarvisBrain(
         jarvis_ai,
         jarvis_voice
     )
 
-    # Initialize recognizer
     recognizer = KaldiRecognizer(
         model,
         SAMPLE_RATE
     )
 
-    waiting_for_command = False
-    command_deadline = None
+    # Two operating states:
+    # False = sleeping
+    # True  = active
+
+    active_mode = False
 
     print("\n" + "=" * 50)
     print("JARVIS IS READY")
     print("Say 'Jarvis' to activate.")
+    print("Say 'Go to sleep' to deactivate.")
     print("Press Ctrl+C to stop.")
     print("=" * 50)
 
     try:
 
-        # Start microphone
         with sd.RawInputStream(
             samplerate=SAMPLE_RATE,
             blocksize=4000,
@@ -143,25 +135,6 @@ def main():
 
             while True:
 
-                # Check command timeout
-                if (
-                    waiting_for_command
-                    and command_deadline is not None
-                    and time.monotonic() > command_deadline
-                ):
-
-                    waiting_for_command = False
-                    command_deadline = None
-
-                    recognizer = KaldiRecognizer(
-                        model,
-                        SAMPLE_RATE
-                    )
-
-                    print("\nCommand timed out.")
-                    print("Waiting for 'Jarvis'...")
-
-                # Get microphone audio
                 try:
 
                     audio_data = audio_queue.get(
@@ -171,7 +144,6 @@ def main():
                 except queue.Empty:
                     continue
 
-                # Process speech
                 if not recognizer.AcceptWaveform(audio_data):
                     continue
 
@@ -189,10 +161,10 @@ def main():
                 print(f"\nHeard: {recognized_text}")
 
                 # ==================================
-                # WAKE WORD DETECTION
+                # SLEEPING MODE
                 # ==================================
 
-                if not waiting_for_command:
+                if not active_mode:
 
                     words = recognized_text.split()
 
@@ -204,9 +176,11 @@ def main():
                             wake_index + 1:
                         ]
 
+                        active_mode = True
+
                         print("\nJarvis activated.")
 
-                        # Wake word and command together
+                        # Wake word + command together
                         if remaining_words:
 
                             question = " ".join(
@@ -229,19 +203,10 @@ def main():
                             if not should_continue:
                                 break
 
-                            print("\nWaiting for 'Jarvis'...")
-
-                        # Wake word alone
                         else:
 
-                            waiting_for_command = True
-
-                            command_deadline = (
-                                time.monotonic() + 10
-                            )
-
                             jarvis_voice.speak(
-                                "Yes? I'm listening."
+                                "I'm active. What can I do for you?"
                             )
 
                             clear_audio_queue()
@@ -251,17 +216,48 @@ def main():
                                 SAMPLE_RATE
                             )
 
-                            print("\nListening for your command...")
+                        print("\nJARVIS ACTIVE")
+                        print("You can speak without saying Jarvis again.")
 
                 # ==================================
-                # COMMAND MODE
+                # ACTIVE MODE
                 # ==================================
 
                 else:
 
-                    waiting_for_command = False
-                    command_deadline = None
+                    # Sleep command
+                    sleep_phrases = [
+                        "go to sleep",
+                        "go to sleep jarvis",
+                        "sleep now",
+                        "deactivate jarvis",
+                        "stop listening"
+                    ]
 
+                    if any(
+                        phrase in recognized_text
+                        for phrase in sleep_phrases
+                    ):
+
+                        active_mode = False
+
+                        jarvis_voice.speak(
+                            "Going to sleep. Say Jarvis when you need me."
+                        )
+
+                        clear_audio_queue()
+
+                        recognizer = KaldiRecognizer(
+                            model,
+                            SAMPLE_RATE
+                        )
+
+                        print("\nJARVIS SLEEPING")
+                        print("Waiting for wake word...")
+
+                        continue
+
+                    # Normal command
                     question = recognized_text
 
                     print(f"\nYou: {question}")
@@ -280,7 +276,8 @@ def main():
                     if not should_continue:
                         break
 
-                    print("\nWaiting for 'Jarvis'...")
+                    print("\nJARVIS ACTIVE")
+                    print("Listening for your next command...")
 
     except KeyboardInterrupt:
 

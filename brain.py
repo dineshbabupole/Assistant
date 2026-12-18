@@ -1,5 +1,6 @@
 
 from intent_router import IntentRouter
+from computer_control import ComputerControl
 
 
 class JarvisBrain:
@@ -8,13 +9,19 @@ class JarvisBrain:
 
         self.ai = jarvis_ai
         self.voice = jarvis_voice
+
         self.router = IntentRouter()
+        self.computer = ComputerControl()
 
     def handle(self, question):
 
         intent = self.router.detect(question)
 
         print(f"\nDetected intent: {intent}")
+
+        # ==================================
+        # CLEAR CONVERSATION
+        # ==================================
 
         if intent == "clear":
 
@@ -26,25 +33,39 @@ class JarvisBrain:
 
             return True
 
+        # ==================================
+        # REPEAT ANSWER
+        # ==================================
+
         elif intent == "repeat":
 
             answer = self.ai.repeat_answer()
+
             self.voice.speak(answer)
 
             return True
 
+        # ==================================
+        # HELP
+        # ==================================
+
         elif intent == "help":
 
             help_text = (
-                "I can answer questions, explain programming "
-                "concepts, remember our recent conversation, "
-                "repeat my previous answer, clear conversation "
-                "history, and shut down when requested."
-            )
+                            "I can answer questions, open and close applications, "
+                            "open websites, search Google, play YouTube videos, "
+                            "increase and decrease volume, mute and unmute sound, "
+                            "pause and resume media, skip to the next or previous track, "
+                            "repeat answers, clear conversation history and shut down."
+                        )
 
             self.voice.speak(help_text)
 
             return True
+
+        # ==================================
+        # SHUTDOWN
+        # ==================================
 
         elif intent == "exit":
 
@@ -54,11 +75,220 @@ class JarvisBrain:
 
             return False
 
+        # ==================================
+        # YOUTUBE VIDEO PLAYBACK
+        # ==================================
+
+        elif intent == "youtube_play":
+
+            query = question.lower().strip()
+
+            prefixes = [
+                "play video ",
+                "play song ",
+                "play music ",
+                "play "
+            ]
+
+            for prefix in prefixes:
+
+                if query.startswith(prefix):
+                    query = query[len(prefix):].strip()
+                    break
+
+            # Remove optional trailing phrase
+            if query.endswith(" on youtube"):
+                query = query[:-11].strip()
+
+            result = self.computer.play_youtube(query)
+
+            print(result)
+
+            self.voice.speak(result)
+
+            return True
+
+        # ==================================
+        # GOOGLE SEARCH
+        # ==================================
+
+        elif intent == "google_search":
+
+            query = question.lower().strip()
+
+            prefixes = [
+                "search google for ",
+                "search for ",
+                "google "
+            ]
+
+            for prefix in prefixes:
+
+                if query.startswith(prefix):
+                    query = query[len(prefix):].strip()
+                    break
+
+            result = self.computer.search_google(query)
+
+            print(result)
+
+            self.voice.speak(result)
+
+            return True
+
+        # ==================================
+        # OPEN APPLICATION OR WEBSITE
+        # ==================================
+
+        elif intent == "open_app":
+
+            app_name = question.lower().strip()
+
+            for phrase in ["open ", "launch ", "start "]:
+
+                if app_name.startswith(phrase):
+                    app_name = app_name[len(phrase):].strip()
+                    break
+
+            result = self.computer.open_application(app_name)
+
+            print(result)
+
+            self.voice.speak(result)
+
+            return True
+
+        # ==================================
+        # CLOSE APPLICATION
+        # ==================================
+
+        elif intent == "close_app":
+
+            app_name = question.lower().strip()
+
+            for phrase in ["close ", "exit "]:
+
+                if app_name.startswith(phrase):
+                    app_name = app_name[len(phrase):].strip()
+                    break
+
+            result = self.computer.close_application(app_name)
+
+            print(result)
+
+            self.voice.speak(result)
+
+            return True
+
+        # ==================================
+        # NORMAL AI CONVERSATION
+        # ==================================
+
         elif intent == "chat":
 
             answer = self.ai.ask(question)
+
             self.voice.speak(answer)
 
+            return True
+        
+        # ==================================
+        # VOLUME UP
+        # ==================================
+
+        elif intent == "volume_up":
+
+            result = self.computer.volume_up()
+            print(result)
+            self.voice.speak(result)
+            return True
+
+        # ==================================
+        # VOLUME DOWN
+        # ==================================
+
+        elif intent == "volume_down":
+
+            result = self.computer.volume_down()
+            print(result)
+            self.voice.speak(result)
+            return True
+
+        # ==================================
+        # MUTE
+        # ==================================
+
+        elif intent == "mute":
+
+            result = self.computer.mute_volume()
+            print(result)
+            self.voice.speak(result)
+            return True
+
+        # ==================================
+        # UNMUTE
+        # ==================================
+
+        elif intent == "unmute":
+
+            result = self.computer.unmute_volume()
+            print(result)
+            self.voice.speak(result)
+            return True
+
+        # ==================================
+        # MEDIA PAUSE
+        # ==================================
+
+        elif intent == "media_pause":
+
+            result = self.computer.media_play_pause()
+            print(result)
+            self.voice.speak("Pause command sent.")
+            return True
+
+        # ==================================
+        # MEDIA RESUME
+        # ==================================
+
+        elif intent == "media_resume":
+
+            result = self.computer.media_play_pause()
+            print(result)
+            self.voice.speak("Resume command sent.")
+            return True
+
+        # ==================================
+        # MEDIA TOGGLE
+        # ==================================
+
+        elif intent == "media_toggle":
+
+            result = self.computer.media_play_pause()
+            print(result)
+            self.voice.speak(result)
+            return True
+
+        # ==================================
+        # NEXT MEDIA
+        # ==================================
+
+        elif intent == "media_next":
+
+            result = self.computer.media_next()
+            print(result)
+            self.voice.speak(result)
+            return True
+
+        # ==================================
+        # PREVIOUS MEDIA
+        # ==================================
+
+        elif intent == "media_previous":
+
+            result = self.computer.media_previous()
+            print(result)
+            self.voice.speak(result)
             return True
 
         return True

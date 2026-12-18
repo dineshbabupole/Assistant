@@ -4,9 +4,8 @@ class IntentRouter:
     def detect(self, text):
 
         text = text.lower().strip()
-        words = text.split()
 
-        # Clear conversation history
+        # CLEAR CONVERSATION
         clear_phrases = [
             "clear conversation",
             "clear our conversation",
@@ -15,10 +14,10 @@ class IntentRouter:
             "reset conversation"
         ]
 
-        if any(phrase in text for phrase in clear_phrases):
+        if any(p in text for p in clear_phrases):
             return "clear"
 
-        # Repeat the last response
+        # REPEAT
         repeat_phrases = [
             "repeat that",
             "say that again",
@@ -26,10 +25,10 @@ class IntentRouter:
             "repeat it"
         ]
 
-        if any(phrase in text for phrase in repeat_phrases):
+        if any(p in text for p in repeat_phrases):
             return "repeat"
 
-        # Help
+        # HELP
         help_phrases = [
             "what can you do",
             "help me",
@@ -37,10 +36,10 @@ class IntentRouter:
             "what are your commands"
         ]
 
-        if any(phrase in text for phrase in help_phrases):
+        if any(p in text for p in help_phrases):
             return "help"
 
-        # Shutdown
+        # SHUTDOWN
         exit_phrases = [
             "shut down",
             "shutdown",
@@ -53,5 +52,147 @@ class IntentRouter:
         if text in exit_phrases:
             return "exit"
 
-        # Normal conversation
+        # VOLUME UP
+        volume_up_phrases = [
+            "increase volume",
+            "volume up",
+            "turn up volume",
+            "make it louder",
+            "increase the sound",
+            "louder"
+        ]
+
+        if text in volume_up_phrases:
+            return "volume_up"
+
+        # VOLUME DOWN
+        volume_down_phrases = [
+            "decrease volume",
+            "volume down",
+            "turn down volume",
+            "make it quieter",
+            "lower the volume",
+            "reduce volume",
+            "quieter"
+        ]
+
+        if text in volume_down_phrases:
+            return "volume_down"
+
+        # MUTE
+        mute_phrases = [
+            "mute",
+            "mute volume",
+            "mute sound",
+            "turn off sound"
+        ]
+
+        if text in mute_phrases:
+            return "mute"
+
+        # UNMUTE
+        unmute_phrases = [
+            "unmute",
+            "unmute volume",
+            "turn on sound",
+            "restore sound"
+        ]
+
+        if text in unmute_phrases:
+            return "unmute"
+
+        # MEDIA PLAY / PAUSE
+        pause_phrases = [
+            "pause",
+            "pause video",
+            "pause music",
+            "pause playback"
+        ]
+
+        if text in pause_phrases:
+            return "media_pause"
+
+        resume_phrases = [
+            "resume",
+            "resume video",
+            "resume music",
+            "continue video",
+            "continue music"
+        ]
+
+        if text in resume_phrases:
+            return "media_resume"
+
+        toggle_phrases = [
+            "play pause",
+            "play or pause",
+            "toggle playback"
+        ]
+
+        if text in toggle_phrases:
+            return "media_toggle"
+
+        # NEXT MEDIA
+        next_phrases = [
+            "next",
+            "next video",
+            "next song",
+            "next track"
+        ]
+
+        if text in next_phrases:
+            return "media_next"
+
+        # PREVIOUS MEDIA
+        previous_phrases = [
+            "previous",
+            "previous video",
+            "previous song",
+            "previous track",
+            "go back"
+        ]
+
+        if text in previous_phrases:
+            return "media_previous"
+
+        # YOUTUBE PLAYBACK
+        youtube_phrases = [
+            "play video ",
+            "play song ",
+            "play music ",
+            "play "
+        ]
+
+        if any(text.startswith(p) for p in youtube_phrases):
+            return "youtube_play"
+
+        # GOOGLE SEARCH
+        search_phrases = [
+            "search google for ",
+            "search for ",
+            "google "
+        ]
+
+        if any(text.startswith(p) for p in search_phrases):
+            return "google_search"
+
+        # CLOSE APPLICATION
+        close_phrases = [
+            "close ",
+            "exit "
+        ]
+
+        if any(text.startswith(p) for p in close_phrases):
+            return "close_app"
+
+        # OPEN APPLICATION OR WEBSITE
+        open_phrases = [
+            "open ",
+            "launch ",
+            "start "
+        ]
+
+        if any(text.startswith(p) for p in open_phrases):
+            return "open_app"
+
         return "chat"
