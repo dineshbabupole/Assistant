@@ -1,7 +1,7 @@
 
 import os
 from pathlib import Path
-
+import pygetwindow as gw
 
 class FileManager:
     def __init__(self):
@@ -10,7 +10,7 @@ class FileManager:
         self.allowed_folders = [
                 home / "OneDrive" / "Desktop",
                 home / "OneDrive" / "Documents",
-                home / "Downloads",
+                Path(r"D:\Users\VINEETH\Downloads"),
                 home / "OneDrive" / "Desktop" / "Voice_Assistant"
             ]
 
@@ -142,3 +142,76 @@ class FileManager:
 
         except OSError as error:
             return f"Unable to open the file: {error}"
+    
+    # ======================================
+    # DETECT ACTIVE DOCUMENT
+    # ======================================
+
+    
+    def get_active_document(self):
+
+        supported_extensions = {
+            ".pdf", ".docx", ".txt",
+            ".py", ".java", ".js", ".html",
+            ".css", ".json", ".xml", ".sql",
+            ".md", ".c", ".cpp"
+        }
+
+        try:
+            window = gw.getActiveWindow()
+
+            if window is None:
+                return None, "No active window found."
+
+            title = window.title.strip()
+
+            print(f"\nActive window: {title}")
+
+            # Extract possible filenames from the title.
+            candidates = []
+
+            for part in title.split(" - "):
+
+                part = part.strip()
+
+                if Path(part).suffix.lower() in supported_extensions:
+                    candidates.append(part)
+
+            if not candidates:
+                return None, "No supported document filename found in the window title."
+
+            filename = candidates[0].casefold()
+
+            matches = self._search(
+                lambda path: (
+                    path.name.casefold() == filename
+                    and path.suffix.lower() in supported_extensions
+                )
+            )
+
+            if not matches:
+                return (
+                    None,
+                    f"I found the document name '{candidates[0]}' "
+                    "in the window title, but couldn't find it "
+                    "inside your approved folders."
+                )
+
+            if len(matches) > 1:
+
+                locations = "\n".join(
+                    str(path) for path in matches[:10]
+                )
+
+                return None, (
+                    "Multiple files have the same name:\n" + locations
+                )
+
+            document = matches[0]
+
+            return document, f"Active document detected: {document.name}"
+
+        except Exception as error:
+
+            return None, f"Detection failed: {error}"
+

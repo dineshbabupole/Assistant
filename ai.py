@@ -1,36 +1,31 @@
 
-from openai import OpenAI
+import os
 
-from config import (
-    OPENROUTER_API_KEY,
-    OPENROUTER_BASE_URL,
-    AI_MODEL,
-    SYSTEM_PROMPT
-)
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+
+from config import SYSTEM_PROMPT
+
+load_dotenv()
 
 
 class JarvisAI:
 
     def __init__(self):
 
-        if not OPENROUTER_API_KEY:
+        api_key = os.getenv("GEMINI_API_KEY")
+
+        if not api_key:
             raise ValueError(
-                "OPENROUTER_API_KEY is missing from .env"
+                "GEMINI_API_KEY is missing from .env"
             )
 
-        self.client = OpenAI(
-            api_key=OPENROUTER_API_KEY,
-            base_url=OPENROUTER_BASE_URL,
-            timeout=60.0
-        )
+        self.client = genai.Client(api_key=api_key)
 
-        self.messages = [
-            {
-                "role": "system",
-                "content": SYSTEM_PROMPT
-            }
-        ]
+        self.model = "gemini-3.5-flash-lite"
 
+        self.messages = []
         self.last_answer = None
 
     def ask(self, question):
@@ -42,15 +37,39 @@ class JarvisAI:
 
         try:
 
-            response = self.client.chat.completions.create(
-                model=AI_MODEL,
-                messages=self.messages
+            contents = []
+
+            for message in self.messages:
+
+                role = (
+                    "model"
+                    if message["role"] == "assistant"
+                    else "user"
+                )
+
+                contents.append({
+                    "role": role,
+                    "parts": [
+                        {"text": message["content"]}
+                    ]
+                })
+
+            response = self.client.models.generate_content(
+                model=self.model,
+                contents=contents,
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_PROMPT,
+                    temperature=0.7,
+                    max_output_tokens=1500
+                )
             )
 
-            answer = response.choices[0].message.content
+            answer = response.text
 
             if not answer:
-                answer = "I could not generate a response."
+                raise ValueError(
+                    "Gemini returned an empty response."
+                )
 
             self.messages.append({
                 "role": "assistant",
@@ -59,29 +78,28 @@ class JarvisAI:
 
             self.last_answer = answer
 
-            # Keep the system message and the latest 10 messages.
-            self.messages = [
-                self.messages[0]
-            ] + self.messages[-10:]
+            self.messages = self.messages[-10:]
 
             return answer
 
         except Exception as error:
 
-            print(f"\nOpenRouter error: {error}")
+            print("\nGemini API Error:", error)
 
-            # Remove the failed user message.
-            if self.messages[-1]["role"] == "user":
+            if (
+                self.messages
+                and self.messages[-1]["role"] == "user"
+            ):
                 self.messages.pop()
 
             return (
-                "I am unable to connect to my AI service "
-                "right now. Please try again."
+                "I am unable to connect to Gemini right now. "
+                "Please try again."
             )
 
     def clear_memory(self):
 
-        self.messages = [self.messages[0]]
+        self.messages = []
         self.last_answer = None
 
     def repeat_answer(self):

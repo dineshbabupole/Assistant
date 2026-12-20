@@ -1,0 +1,107 @@
+{
+    "page": {
+        "paper_size": null,
+        "orientation": "portrait",
+        "margins": {
+            "top_inches": 1.0,
+            "bottom_inches": 1.0,
+            "left_inches": 1.0,
+            "right_inches": 1.0
+        },
+        "background_color": "#FFFFFF"
+    },
+    "default_text": {
+        "font_name": "Inter / Helvetica / Arial",
+        "font_size_pt": 11.0,
+        "font_color": null,
+        "alignment": "left",
+        "line_spacing": 1.5,
+        "space_before_pt": null,
+        "space_after_pt": null
+    },
+    "title": {
+        "font_name": null,
+        "font_size_pt": 33.0,
+        "bold": true,
+        "italic": null,
+        "underline": null,
+        "color": "#0D2C54",
+        "alignment": "left",
+        "capitalization": "uppercase",
+        "space_before_pt": null,
+        "space_after_pt": null
+    },
+    "headings": [
+        {
+            "level_or_type": "Heading 1",
+            "font_name": null,
+            "font_size_pt": 33.0,
+            "bold": true,
+            "italic": null,
+            "underline": null,
+            "color": "#0D2C54",
+            "alignment": "left",
+            "space_before_pt": null,
+            "space_after_pt": null
+        },
+        {
+            "level_or_type": "Subheading",
+            "font_name": null,
+            "font_size_pt": 18.0,
+            "bold": true,
+            "italic": null,
+            "underline": null,
+            "color": "Slate Blue",
+            "alignment": "left",
+            "space_before_pt": null,
+            "space_after_pt": null
+        }
+    ],
+    "body": {
+        "font_name": "Inter / Helvetica / Arial",
+        "font_size_pt": 11.0,
+        "font_color": null,
+        "alignment": "left",
+        "line_spacing": 1.5,
+        "paragraph_spacing": null,
+        "indentation": null
+    },
+    "lists": {
+        "bullet_style": "standard round bullet",
+        "numbering_style": null,
+        "indentation": "0.25 in",
+        "spacing": "8pt after"
+    },
+    "tables": {
+        "present": true,
+        "header_background_color": "Navy",
+        "header_text_color": "White",
+        "header_bold": true,
+        "border_style": "solid",
+        "alignment": null
+    },
+    "colors": {
+        "primary": "#0D2C54",
+        "secondary": "Slate Blue",
+        "body_text": null,
+        "background": "#FFFFFF"
+    },
+    "additional_instructions": [
+        "Row Fill: Alternating White / Light Gray (#F4F6F8)",
+        "Cell Padding: 6pt Top/Bottom, 10pt Left/Right",
+        "Callout Box: 10% Blue Tint, 4pt Navy Left Border, 10pt Padding"
+    ],
+    "uncertain_fields": [
+        "paper_size"
+    ],
+    "visual_observations": [
+        "The document is a template or guide showing corporate formatting standards with pointer annotations.",
+        "Header features a dark blue banner with white text.",
+        "Sections are numbered with bold headings (e.g., 01 | TYPOGRAPHY & TEXT HIERARCHY).",
+        "Includes a data table with navy header and alternating white and light gray row fills.",
+        "Includes a callout box at the bottom with a blue background tint and a thick navy left border.",
+        "Page margin dimensions of 1.0 inch for top, bottom, left, and right are visually demonstrated with a diagram."
+    ],
+    "source_type": "image",
+    "source_image": "test.jpeg"
+}

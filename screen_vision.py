@@ -1,11 +1,10 @@
 
-import os
-import base64
-from io import BytesIO
-
 from dotenv import load_dotenv
-from openai import OpenAI
+from google import genai
+from google.genai import types
 from PIL import ImageGrab
+import os
+
 
 load_dotenv()
 
@@ -14,98 +13,85 @@ class JarvisVision:
 
     def __init__(self):
 
-        api_key = os.getenv("OPENROUTER_API_KEY")
+        api_key = os.getenv("GEMINI_API_KEY")
 
         if not api_key:
             raise ValueError(
-                "OPENROUTER_API_KEY not found in .env"
+                "GEMINI_API_KEY not found in .env"
             )
 
-        self.client = OpenAI(
-            api_key=api_key,
-            base_url="https://openrouter.ai/api/v1"
-        )
+        self.client = genai.Client(api_key=api_key)
 
-        # A vision-capable model, separate from your chat model.
-        self.model = "google/gemini-3-flash-preview"
+        self.model = "gemini-3.5-flash-lite"
+
+    # ======================================
+    # CAPTURE SCREEN
+    # ======================================
 
     def capture_screen(self):
 
         try:
+
             screenshot = ImageGrab.grab(all_screens=True)
 
-            # Reduce image size to control upload size and cost.
             screenshot.thumbnail((1600, 1600))
 
-            buffer = BytesIO()
-
-            screenshot.save(
-                buffer,
-                format="JPEG",
-                quality=80
-            )
-
-            image_bytes = buffer.getvalue()
-
-            image_base64 = base64.b64encode(
-                image_bytes
-            ).decode("utf-8")
-
-            return (
-                "data:image/jpeg;base64,"
-                + image_base64
-            )
+            return screenshot
 
         except Exception as error:
+
             raise RuntimeError(
                 f"Screenshot capture failed: {error}"
             )
+
+    # ======================================
+    # ANALYZE SCREEN
+    # ======================================
 
     def analyze_screen(self, question):
 
         try:
 
-            image_url = self.capture_screen()
+            screenshot = self.capture_screen()
 
-            response = self.client.chat.completions.create(
+            response = self.client.models.generate_content(
                 model=self.model,
-                messages=[
-                    {
-                        "role": "system",
-                        "content": (
-                            "You are Jarvis, a desktop screen "
-                            "analysis assistant. Describe only "
-                            "what is visible. Be accurate and "
-                            "clear. If you cannot read something, "
-                            "say so. Never pretend to see details "
-                            "that are unclear."
-                        )
-                    },
-                    {
-                        "role": "user",
-                        "content": [
-                            {
-                                "type": "text",
-                                "text": question
-                            },
-                            {
-                                "type": "image_url",
-                                "image_url": {
-                                    "url": image_url
-                                }
-                            }
-                        ]
-                    }
+
+                contents=[
+                    question,
+                    screenshot
                 ],
-                max_tokens=700
+
+                config=types.GenerateContentConfig(
+                    system_instruction=(
+                        "You are Jarvis, a desktop screen "
+                        "analysis assistant. "
+                        "Describe only what is visible. "
+                        "Be accurate and clear. "
+                        "If you cannot read something, say so. "
+                        "Never pretend to see unclear details."
+                    ),
+                    max_output_tokens=700,
+                    temperature=0.3
+                )
             )
 
-            return response.choices[0].message.content
+            answer = response.text
+
+            if not answer:
+                return "Gemini returned an empty response."
+
+            return answer
 
         except Exception as error:
-    
-          return f"I couldn't analyze the screen. Error: {error}"
-    
+
+            print("\nGemini Vision Error:", error)
+
+            return (
+                "I couldn't analyze the screen. "
+                f"Error: {error}"
+            )
+
     # ======================================
     # CODE ERROR ANALYSIS
     # ======================================
@@ -113,30 +99,30 @@ class JarvisVision:
     def suggest_code_fix(self):
 
         question = """
-        You are Jarvis, an experienced Python and Java
-        programming assistant.
+You are Jarvis, an experienced Python and Java
+programming assistant.
 
-        Carefully inspect the screenshot.
+Carefully inspect the screenshot.
 
-        If a programming error is visible:
+If a programming error is visible:
 
-        1. Identify the programming language.
-        2. Identify the error message.
-        3. Explain the root cause in simple English.
-        4. Show the corrected code if enough context is visible.
-        5. Explain exactly what needs to change.
-        6. Give a small example if useful.
+1. Identify the programming language.
+2. Identify the error message.
+3. Explain the root cause in simple English.
+4. Show corrected code if enough context is visible.
+5. Explain exactly what needs to change.
+6. Give a small example if useful.
 
-        If the screenshot does not contain a clear error,
-        say that you cannot identify a programming error.
+If the screenshot does not contain a clear error,
+say that you cannot identify a programming error.
 
-        IMPORTANT:
-        - Never invent missing code.
-        - Never claim that you tested the solution.
-        - Do not execute commands.
-        - Do not modify any files.
-        - Ask the user to share the source code if the
-          screenshot does not show enough context.
-        """
+IMPORTANT:
+- Never invent missing code.
+- Never claim that you tested the solution.
+- Do not execute commands.
+- Do not modify any files.
+- Ask the user to share the source code if the
+  screenshot does not show enough context.
+"""
 
         return self.analyze_screen(question)

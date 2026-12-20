@@ -193,7 +193,57 @@ class IntentRouter:
 
         if text in switch_phrases:
             return "switch_window"
+                # ======================================
+        # DOCUMENT COMMANDS
+        # ======================================
 
+        # EXPLAIN DOCUMENT
+        explain_document_phrases = [
+            "explain this document",
+            "explain the document",
+            "explain active document",
+            "explain this file"
+        ]
+
+        if text in explain_document_phrases:
+            return "document_explain"
+
+        # SUMMARIZE DOCUMENT
+        summarize_document_phrases = [
+            "summarize this document",
+            "summarise this document",
+            "summarize the document",
+            "summarise the document",
+            "summarize active document",
+            "game"
+        ]
+
+        if text in summarize_document_phrases:
+            return "document_summarize"
+
+        # READ DOCUMENT
+        read_document_phrases = [
+            "read this document",
+            "read the document",
+            "read active document"
+        ]
+
+        if text in read_document_phrases:
+            return "document_read"
+
+        # FIND WORD IN DOCUMENT
+        find_document_phrases = [
+            "find a word in this document",
+            "find in this document",
+            "search this document for",
+            "find a word in the document"
+        ]
+
+        if (
+            text in find_document_phrases
+            or text.startswith("search this document for ")
+        ):
+            return "document_find"
         
         # ======================================
         # SMART FILE SEARCH
@@ -237,9 +287,57 @@ class IntentRouter:
         if any(text.startswith(p) for p in inspect_prefixes):
             return "inspect_file"
         
+       
         # ======================================
-        # SMART SCREEN UNDERSTANDING
+        # UNIVERSAL SCREEN COMMANDS
         # ======================================
+
+        explain_phrases = [
+            "explain this",
+            "explain this page",
+            "explain what is on my screen",
+            "explain this content",
+            "explain the screen"
+        ]
+
+        if text in explain_phrases:
+            return "screen_explain"
+
+        read_phrases = [
+            "read this",
+            "read this page",
+            "read the screen",
+            "read what's on my screen",
+            "read what is on my screen",
+            "read this content"
+        ]
+
+        if text in read_phrases:
+            return "screen_read"
+
+        summarize_phrases = [
+            "summarize this",
+            "summarize this page",
+            "summarize my screen",
+            "summarize this content",
+            "give me a summary",
+            "summarise this",
+            
+        ]
+
+        if text in summarize_phrases:
+            return "screen_summarize"
+
+        describe_phrases = [
+            "describe this image",
+            "describe this picture",
+            "describe this diagram",
+            "describe what you see",
+            "describe this"
+        ]
+
+        if text in describe_phrases:
+            return "screen_describe"
 
         screen_phrases = [
             "analyze my screen",
@@ -263,6 +361,7 @@ class IntentRouter:
 
         if text in screen_phrases:
             return "screen_analyze"
+
         
         # ======================================
         # AI CODE FIX SUGGESTION
