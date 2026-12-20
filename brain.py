@@ -2,7 +2,9 @@
 from intent_router import IntentRouter
 from computer_control import ComputerControl
 from screen_vision import JarvisVision
-
+from code_assistant import CodeAssistant
+from file_manager import FileManager
+from file_manager import FileManager
 class JarvisBrain:
 
     def __init__(self, jarvis_ai, jarvis_voice):
@@ -13,6 +15,9 @@ class JarvisBrain:
         self.router = IntentRouter()
         self.computer = ComputerControl()
         self.jarvis_vision = JarvisVision()
+        self.code_assistant = CodeAssistant(self.ai)
+        self.file_manager = FileManager()
+        self.file_manager = FileManager()
     def handle(self, question):
 
         intent = self.router.detect(question)
@@ -139,7 +144,31 @@ class JarvisBrain:
         # ==================================
         # OPEN APPLICATION OR WEBSITE
         # ==================================
+                # ==================================
+        # OPEN FILE
+        # ==================================
 
+        elif intent == "open_file":
+
+            filename = question.lower().strip()
+
+            prefixes = [
+                "open file ",
+                "open the file ",
+                "open my file "
+            ]
+
+            for prefix in prefixes:
+                if filename.startswith(prefix):
+                    filename = filename[len(prefix):].strip()
+                    break
+
+            result = self.file_manager.open_file(filename)
+
+            print(result)
+            self.voice.speak(result)
+
+            return True
         elif intent == "open_app":
 
             app_name = question.lower().strip()
@@ -375,5 +404,102 @@ class JarvisBrain:
             self.voice.speak(answer)
 
             return True
+        
+        # ======================================
+        # SOURCE CODE INSPECTION
+        # ======================================
 
+        elif intent == "inspect_file":
+
+            filename = question.lower().strip()
+
+            prefixes = [
+                "inspect ",
+                "read file ",
+                "analyze file ",
+                "analyse file ",
+                "explain file ",
+                "check file "
+            ]
+
+            for prefix in prefixes:
+
+                if filename.startswith(prefix):
+                    filename = filename[len(prefix):].strip()
+                    break
+
+            self.voice.speak(
+                "Reading your source code."
+            )
+
+            answer = self.code_assistant.inspect_file(filename)
+
+            print("\nJARVIS CODE ANALYSIS:")
+            print(answer)
+
+            self.voice.speak(answer)
+
+            return True
+                # ==================================
+        # SEARCH FILES BY NAME
+        # ==================================
+
+        elif intent == "search_files":
+
+            query = question.lower().strip()
+
+            prefixes = [
+                "find ",
+                "search files for ",
+                "search file for "
+            ]
+
+            for prefix in prefixes:
+                if query.startswith(prefix):
+                    query = query[len(prefix):].strip()
+                    break
+
+            # Remove common filler words
+            for filler in ["my ", "the "]:
+                if query.startswith(filler):
+                    query = query[len(filler):].strip()
+
+            result = self.file_manager.search_files(query)
+
+            print("\nJARVIS FILE SEARCH:")
+            print(result)
+
+            self.voice.speak(result)
+
+            return True
+                # ==================================
+        # SEARCH FILES BY EXTENSION
+        # ==================================
+
+        elif intent == "search_extension":
+
+            extension_map = {
+                "find java files": ".java",
+                "find python files": ".py",
+                "find pdf files": ".pdf",
+                "find text files": ".txt",
+                "find json files": ".json"
+            }
+
+            command = question.lower().strip()
+            extension = extension_map.get(command)
+
+            if not extension:
+                self.voice.speak("I don't recognize that file type.")
+                return True
+
+            result = self.file_manager.search_by_extension(extension)
+
+            print("\nJARVIS EXTENSION SEARCH:")
+            print(result)
+
+            self.voice.speak(result)
+
+            return True
         return True
+       

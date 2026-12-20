@@ -106,7 +106,7 @@ class IntentRouter:
             "pause",
             "pause video",
             "pause music",
-            "pause playback"
+            "pause playback",
             "stop"
         ]
 
@@ -196,6 +196,48 @@ class IntentRouter:
 
         
         # ======================================
+        # SMART FILE SEARCH
+        # ======================================
+
+        # Search by file extension
+        extension_phrases = [
+            "find java files",
+            "find python files",
+            "find pdf files",
+            "find text files",
+            "find json files"
+        ]
+
+        if text in extension_phrases:
+            return "search_extension"
+
+        # Search by filename
+        file_search_prefixes = [
+            "find ",
+            "search files for ",
+            "search file for "
+        ]
+
+        if any(text.startswith(p) for p in file_search_prefixes):
+            return "search_files"
+
+        # ======================================
+        # SOURCE CODE INSPECTION
+        # ======================================
+
+        inspect_prefixes = [
+            "inspect ",
+            "read file ",
+            "analyze file ",
+            "analyse file ",
+            "explain file ",
+            "check file "
+        ]
+
+        if any(text.startswith(p) for p in inspect_prefixes):
+            return "inspect_file"
+        
+        # ======================================
         # SMART SCREEN UNDERSTANDING
         # ======================================
 
@@ -273,7 +315,15 @@ class IntentRouter:
 
         if any(text.startswith(p) for p in close_phrases):
             return "close_app"
+        # OPEN FILE
+        open_file_phrases = [
+            "open file ",
+            "open the file ",
+            "open my file "
+        ]
 
+        if any(text.startswith(p) for p in open_file_phrases):
+            return "open_file"
         # OPEN APPLICATION OR WEBSITE
         open_phrases = [
             "open ",
